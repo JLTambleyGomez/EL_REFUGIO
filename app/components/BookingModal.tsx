@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { X, Users, Minus, Plus, ShieldCheck, Loader2, MessageCircle, CalendarDays } from "lucide-react";
+import { X, Users, Minus, Plus, ShieldCheck, Loader2, MessageCircle, CalendarDays, CheckCircle2 } from "lucide-react";
 import { CmsImage } from "./CmsMedia";
 import RangeCalendar from "./RangeCalendar";
 import { MAX_NIGHTS, nightsBetween, toDay } from "@/lib/booking/dates";
@@ -282,9 +282,16 @@ export function BookingProvider({
                         />
                       </div>
                     )}
-                    <p className="mt-3 text-xs text-zinc-500" role="status">
-                      {calState === "loading" ? s.loadingCal : !start ? s.selectDates : !end ? s.selectCheckOut : s.maxNights.replace("{n}", String(MAX_NIGHTS))}
-                    </p>
+                    {start && !end ? (
+                      <p role="status" className="mt-3 flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm text-white">
+                        <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                        <span>{s.checkInReady.replace("{date}", showDate(start))}</span>
+                      </p>
+                    ) : (
+                      <p className="mt-3 text-xs text-zinc-500" role="status">
+                        {calState === "loading" ? s.loadingCal : !start ? s.selectDates : s.maxNights.replace("{n}", String(MAX_NIGHTS))}
+                      </p>
+                    )}
                   </section>
 
                   <section>
@@ -326,6 +333,11 @@ export function BookingProvider({
                           <p className="text-xs text-zinc-400">
                             {nights} {nights === 1 ? s.night : s.nights} × {money(rate ?? 0)}
                           </p>
+                          {start && end && (
+                            <p className="mt-1 text-xs text-zinc-400">
+                              {s.checkIn}: {showDate(start)} · {s.checkOut}: {showDate(end)}
+                            </p>
+                          )}
                         </>
                       ) : (
                         <p className="text-sm text-zinc-500">{rate ? `${money(rate)} ${s.perNight}` : ""}</p>

@@ -99,6 +99,22 @@ export async function approveBooking(orderId: string, paidAmount?: number): Prom
   return "approved";
 }
 
+/** Cancela una reserva pendiente cuando Bold notifica que el pago fue rechazado. */
+export async function rejectBooking(orderId: string): Promise<"cancelled" | "already" | "not_found"> {
+  const cancelled = await prisma.booking.updateMany({ where: { orderId, status: "PENDING" }, data: { status: "CANCELLED" } });
+  if (cancelled.count > 0) return "cancelled";
+  const exists = await prisma.booking.findUnique({ where: { orderId }, select: { status: true } });
+  return exists ? "already" : "not_found";
+}
+
+/** Cancela una reserva ya aprobada cuando Bold notifica que la transacción fue anulada. */
+export async function voidBooking(orderId: string): Promise<"cancelled" | "already" | "not_found"> {
+  const cancelled = await prisma.booking.updateMany({ where: { orderId, status: "APPROVED" }, data: { status: "CANCELLED" } });
+  if (cancelled.count > 0) return "cancelled";
+  const exists = await prisma.booking.findUnique({ where: { orderId }, select: { status: true } });
+  return exists ? "already" : "not_found";
+}
+
 /**
  * Pregunta a Bold por el estado real de una orden (servicio de respaldo del webhook).
  * Solo funciona con llaves de producción; en pruebas Bold no registra notificaciones.

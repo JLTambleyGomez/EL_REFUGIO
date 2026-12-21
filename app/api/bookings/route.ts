@@ -23,10 +23,12 @@ function limited(ip: string) {
   return recent.length > MAX_HITS;
 }
 
-const isPublicHttps = (url: string) => {
+// Bold exige https en producción; en pruebas acepta localhost para poder volver a la página de resultado.
+const isAllowedRedirection = (url: string) => {
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && u.hostname !== "localhost" && !/^(127\.|10\.|192\.168\.)/.test(u.hostname);
+    if (u.protocol === "https:" && u.hostname !== "localhost" && !/^(127\.|10\.|192\.168\.)/.test(u.hostname)) return true;
+    return !isBoldLive() && u.protocol === "http:" && u.hostname === "localhost";
   } catch {
     return false;
   }
@@ -99,8 +101,8 @@ export async function POST(req: NextRequest) {
       currency: "COP",
       apiKey,
       integritySignature: integritySignature(orderId, amount, "COP", secret),
-      // Bold solo acepta URLs https públicas: en desarrollo local (localhost / http) se omite y Bold usa la página de origen.
-      redirectionUrl: isPublicHttps(siteUrl) ? `${siteUrl}/${locale}/booking/result` : null,
+      // En producción debe ser https pública; en pruebas locales se permite http://localhost.
+      redirectionUrl: isAllowedRedirection(siteUrl) ? `${siteUrl}/${locale}/booking/result` : null,
       live: isBoldLive(),
     },
     { status: 201 },

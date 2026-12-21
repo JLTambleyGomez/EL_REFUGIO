@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { approveBooking, boldSaysApproved, isBoldLive } from "@/lib/booking/payments";
 import { bookingStrings } from "@/lib/booking/strings";
 import { nightsBetween } from "@/lib/booking/dates";
+import PendingRefresher from "./PendingRefresher";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -58,8 +59,9 @@ export default async function BookingResultPage({ params, searchParams }: Props)
         ? "fail"
         : "pending";
 
+  const okText = booking ? s.resultOkText.replace("{email}", booking.userEmail) : s.resultOkText;
   const view = {
-    ok: { icon: CheckCircle2, color: "text-primary", title: s.resultOkTitle, text: s.resultOkText },
+    ok: { icon: CheckCircle2, color: "text-primary", title: s.resultOkTitle, text: okText },
     pending: { icon: Clock, color: "text-amber-400", title: s.resultPendingTitle, text: s.resultPendingText },
     fail: { icon: XCircle, color: "text-red-400", title: s.resultFailTitle, text: s.resultFailText },
     unknown: { icon: HelpCircle, color: "text-zinc-400", title: s.resultUnknownTitle, text: s.resultUnknownText },
@@ -69,6 +71,7 @@ export default async function BookingResultPage({ params, searchParams }: Props)
 
   return (
     <main className="grid min-h-screen place-items-center bg-zinc-950 px-6 pb-20 pt-32 text-zinc-200">
+      {state === "pending" && <PendingRefresher />}
       <div className="w-full max-w-lg rounded-[2rem] border border-white/10 bg-zinc-900/60 p-10 text-center">
         <Icon size={56} className={`mx-auto mb-6 ${view.color}`} aria-hidden="true" />
         <h1 className="mb-3 text-3xl font-bold tracking-tight text-white">{view.title}</h1>
