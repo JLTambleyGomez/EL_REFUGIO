@@ -1,74 +1,111 @@
 import Link from "next/link";
 import { Instagram, Mail, Phone, MapPin, Leaf } from "lucide-react";
+import type { Cms } from "@/lib/cms/content";
+import { localizeHref } from "@/lib/i18n/config";
+import CmsSection from "./CmsSection";
 
-export default function Footer() {
+const isExternal = (href: string) => /^https?:/i.test(href);
+
+export default function Footer({ cms }: { cms: Cms }) {
+  const locale = cms.locale;
+  const phone = cms.t("site.brand.phone");
+  const email = cms.t("site.brand.email");
+  const instagram = cms.t("site.brand.instagram");
+  const travelHref = cms.v("site.footer.travelHref");
+  const legal = cms.list("site.footer.legal");
+
   return (
-    <footer className="bg-zinc-950 text-zinc-400 py-20 px-6 border-t border-white/5">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
-        
-        {/* COL 1: MARCA */}
+    <CmsSection
+      cms={cms}
+      id="site.footer"
+      as="footer"
+      className="border-t border-white/5 bg-zinc-950 px-6 py-20 text-zinc-400"
+    >
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 md:grid-cols-4">
         <div className="space-y-6">
           <div className="flex items-center gap-2">
-            <Leaf className="text-green-500" size={24} />
-            <span className="text-white font-bold text-xl tracking-tighter uppercase">El Refugio</span>
+            <Leaf className="text-primary" size={24} aria-hidden="true" />
+            <span className="text-xl font-bold uppercase tracking-tighter text-white">{cms.t("site.brand.name")}</span>
           </div>
-          <p className="text-sm leading-relaxed">
-            The art of staying with purpose. An urban boutique oasis in Leticia, Amazonas, committed to circular economy and Amazonian art.
-          </p>
-          <div className="flex gap-4">
-            <Link href="https://instagram.com/ecohotel_elrefugio" className="hover:text-green-500 transition-colors">
-              <Instagram size={20} />
-            </Link>
-          </div>
+          <p className="text-sm leading-relaxed">{cms.t("site.footer.description")}</p>
+          {instagram && (
+            <div className="flex gap-4">
+              <a
+                href={`https://instagram.com/${instagram}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="transition-colors hover:text-primary"
+              >
+                <Instagram size={20} />
+              </a>
+            </div>
+          )}
         </div>
 
-        {/* COL 2: QUICK LINKS */}
         <div>
-          <h4 className="text-white font-bold mb-6 text-sm uppercase tracking-widest">Navigation</h4>
+          <h4 className="mb-6 text-sm font-bold uppercase tracking-widest text-white">{cms.t("site.footer.navTitle")}</h4>
           <ul className="space-y-4 text-sm">
-            <li><Link href="/rooms" className="hover:text-white transition-colors">Thematic Rooms</Link></li>
-            <li><Link href="/purpose" className="hover:text-white transition-colors">Our Eco-Concept</Link></li>
-            <li><Link href="/services" className="hover:text-white transition-colors">Private Experiences</Link></li>
-            <li><Link href="/contact" className="hover:text-white transition-colors">Location & Safety</Link></li>
+            {cms.list("site.footer.navLinks").map((l) => (
+              <li key={l.id}>
+                <Link href={localizeHref(locale, l.href)} className="transition-colors hover:text-white">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
-        {/* COL 3: CONTACT (Info del PDF) */}
         <div>
-          <h4 className="text-white font-bold mb-6 text-sm uppercase tracking-widest">Contact Us</h4>
+          <h4 className="mb-6 text-sm font-bold uppercase tracking-widest text-white">{cms.t("site.footer.contactTitle")}</h4>
           <ul className="space-y-4 text-sm">
+            {phone && (
+              <li className="flex items-center gap-3">
+                <Phone size={16} className="text-primary" aria-hidden="true" />
+                <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="hover:text-white">{phone}</a>
+              </li>
+            )}
+            {email && (
+              <li className="flex items-center gap-3">
+                <Mail size={16} className="text-primary" aria-hidden="true" />
+                <a href={`mailto:${email}`} className="break-all hover:text-white">{email}</a>
+              </li>
+            )}
             <li className="flex items-center gap-3">
-              <Phone size={16} className="text-green-500" />
-              <span>+57 3133949697</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <Mail size={16} className="text-green-500" />
-              <span className="break-all">elrefugiodelafloresta@gmail.com</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <MapPin size={16} className="text-green-500" />
-              <span>Leticia, Amazonas, Colombia</span>
+              <MapPin size={16} className="text-primary" aria-hidden="true" />
+              <span>{cms.t("site.brand.address")}</span>
             </li>
           </ul>
         </div>
 
-        {/* COL 4: NEWSLETTER / CTA */}
         <div>
-          <h4 className="text-white font-bold mb-6 text-sm uppercase tracking-widest">Sustainable Travel</h4>
-          <p className="text-xs mb-4">Join our community of conscious travelers in the Amazon.</p>
-          <button className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-white py-3 rounded-xl text-xs font-bold transition-all">
-            GET TRAVEL MATERIAL
-          </button>
+          <h4 className="mb-6 text-sm font-bold uppercase tracking-widest text-white">{cms.t("site.footer.travelTitle")}</h4>
+          <p className="mb-4 text-xs">{cms.t("site.footer.travelText")}</p>
+          {travelHref && (
+            <a
+              href={isExternal(travelHref) ? travelHref : localizeHref(locale, travelHref)}
+              target={isExternal(travelHref) ? "_blank" : undefined}
+              rel="noopener noreferrer"
+              className="block w-full rounded-xl border border-white/10 bg-white/5 py-3 text-center text-xs font-bold text-white transition-all hover:bg-white/10"
+            >
+              {cms.t("site.footer.travelButton")}
+            </a>
+          )}
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto mt-20 pt-8 border-t border-white/5 flex flex-col md:row justify-between items-center gap-4 text-[10px] uppercase tracking-widest">
-        <p>© 2026 Ecohotel El Refugio Boutique. All rights reserved.</p>
-        <div className="flex gap-6">
-          <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
-          <Link href="/terms" className="hover:text-white">Terms of Service</Link>
-        </div>
+      <div className="mx-auto mt-20 flex max-w-7xl flex-col items-center justify-between gap-4 border-t border-white/5 pt-8 text-[10px] uppercase tracking-widest md:flex-row">
+        <p>{cms.t("site.footer.copyright")}</p>
+        {legal.length > 0 && (
+          <div className="flex gap-6">
+            {legal.map((l) => (
+              <Link key={l.id} href={localizeHref(locale, l.href)} className="hover:text-white">
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
-    </footer>
+    </CmsSection>
   );
 }

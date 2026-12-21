@@ -1,30 +1,48 @@
 @import "tailwindcss";
 
+/* Valores iniciales. El layout los reemplaza con lo configurado en el panel (Sitio global → Colores y tipografía). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #84cc16;
+  --secondary: #16a34a;
+  --accent: #fef08a;
+  --page-bg: #18181b;
+  --page-text: #ededed;
+  --font-heading-stack: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-body-stack: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-body-stack);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #9f7979;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  background-image: url("/fondo.png");
-  background-size:100%;
+  background-color: var(--page-bg);
+  color: var(--page-text);
+  background-size: cover;
+  background-position: center;
   background-repeat: no-repeat;
   background-attachment: fixed;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body-stack);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-heading-stack);
+}
+
+/* Si una sección define su propio color de texto, aplica a los textos (no a botones ni a palabras de acento). */
+[data-text-override] :where(h1, h2, h3, h4, h5, p, li, blockquote, strong, em, span, label):not(.cms-accent) {
+  color: var(--section-text) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  video { display: none; }
 }

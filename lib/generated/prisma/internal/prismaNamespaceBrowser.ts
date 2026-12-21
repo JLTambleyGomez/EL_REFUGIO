@@ -52,9 +52,13 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Booking: 'Booking',
+  CalendarFeed: 'CalendarFeed',
+  CalendarBlock: 'CalendarBlock',
   User: 'User',
   Room: 'Room',
-  Service: 'Service'
+  Service: 'Service',
+  ContentEntry: 'ContentEntry',
+  Inquiry: 'Inquiry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -79,6 +83,8 @@ export const BookingScalarFieldEnum = {
   cabanaId: 'cabanaId',
   userEmail: 'userEmail',
   userName: 'userName',
+  phone: 'phone',
+  guests: 'guests',
   startDate: 'startDate',
   endDate: 'endDate',
   totalAmount: 'totalAmount',
@@ -87,6 +93,32 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const CalendarFeedScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  url: 'url',
+  roomId: 'roomId',
+  lastSyncAt: 'lastSyncAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt'
+} as const
+
+export type CalendarFeedScalarFieldEnum = (typeof CalendarFeedScalarFieldEnum)[keyof typeof CalendarFeedScalarFieldEnum]
+
+
+export const CalendarBlockScalarFieldEnum = {
+  id: 'id',
+  roomId: 'roomId',
+  feedId: 'feedId',
+  uid: 'uid',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  summary: 'summary'
+} as const
+
+export type CalendarBlockScalarFieldEnum = (typeof CalendarBlockScalarFieldEnum)[keyof typeof CalendarBlockScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {
@@ -109,6 +141,8 @@ export const RoomScalarFieldEnum = {
   prices: 'prices',
   images: 'images',
   active: 'active',
+  translations: 'translations',
+  icalToken: 'icalToken',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -124,11 +158,34 @@ export const ServiceScalarFieldEnum = {
   price: 'price',
   images: 'images',
   extra: 'extra',
+  translations: 'translations',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ServiceScalarFieldEnum = (typeof ServiceScalarFieldEnum)[keyof typeof ServiceScalarFieldEnum]
+
+
+export const ContentEntryScalarFieldEnum = {
+  key: 'key',
+  value: 'value',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContentEntryScalarFieldEnum = (typeof ContentEntryScalarFieldEnum)[keyof typeof ContentEntryScalarFieldEnum]
+
+
+export const InquiryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  message: 'message',
+  locale: 'locale',
+  read: 'read',
+  createdAt: 'createdAt'
+} as const
+
+export type InquiryScalarFieldEnum = (typeof InquiryScalarFieldEnum)[keyof typeof InquiryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -137,6 +194,21 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -153,4 +225,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

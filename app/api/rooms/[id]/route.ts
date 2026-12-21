@@ -1,157 +1,91 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { uploadImage, deleteImage } from "@/lib/cloudinary/cloudinaryService";
+import { requireAdmin } from "@/lib/auth";
+import { revalidateSite, toInt } from "@/lib/api";
+import { parseRoomBody } from "@/lib/validators";
+import { deleteManyByUrl } from "@/lib/cloudinary/cloudinaryService";
 
-/**
- * Helper para subir imágenes en Base64
- */
-const uploadIfFile = async (file: File | null, folder: string) => {
-  try {
-    if (!file || !(file instanceof File) || file.size === 0) return null;
-    if (!file.type.startsWith("image/")) return null;
+export const dynamic = "force-dynamic";
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+type Ctx = { params: Promise<{ id: string }> };
 
-    return await uploadImage(
-      `data:${file.type};base64,${buffer.toString("base64")}`,
-      folder
-    );
-  } catch (err) {
-    console.error("❌ Error uploading file:", err);
-    return null;
+const parseId = async (ctx: Ctx) => toInt((await ctx.params).id, 0);
+
+export async function GET(_: NextRequest, ctx: Ctx) {
+  const id = await parseId(ctx);
+  const room = await prisma.room.findUnique({ where: { id }, include: { services: true } });
+  if (!room || !room.active) {
+    // Solo un admin puede ver habitaciones ocultas.
+    const denied = await requireAdmin();
+    if (denied || !room) return NextResponse.json({ error: "Habitación no encontrada" }, { status: 404 });
   }
-};
-
-// GET - Obtener una habitación específica
-export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const { id } = await params;
-    const room = await prisma.room.findUnique({ where: { id: parseInt(id) } });
-    
-    if (!room) return NextResponse.json({ error: "Habitación no encontrada" }, { status: 404 });
-    
-    return NextResponse.json(room);
-  } catch (error) {
-    return NextResponse.json({ error: "Error al obtener la habitación" }, { status: 500 });
-  }
+  return NextResponse.json(room);
 }
 
-// PUT - Actualizar habitación, precios e imágenes
-export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PUT(req: NextRequest, ctx: Ctx) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
+  const id = await parseId(ctx);
+  const existing = await prisma.room.findUnique({ where: { id } });
+  if (!existing) return NextResponse.json({ error: "Habitación no encontrada" }, { status: 404 });
+
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body) return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+
+  const parsed = parseRoomBody(body);
+  if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
+
   try {
-    const { id: idString } = await params;
-    const id = parseInt(idString);
-
-    const existing = await prisma.room.findUnique({ where: { id } });
-    if (!existing) return NextResponse.json({ error: "Room not found" }, { status: 404 });
-
-    const form = await req.formData();
-    
-    // 1. Extraer campos básicos o mantener existentes
-    const name = (form.get("name") as string) ?? existing.name;
-    const description = (form.get("description") as string) ?? existing.description;
-    const capacity = parseInt(form.get("capacity") as string) || existing.capacity;
-    const active = form.get("active") === "true";
-
-    // 2. Extraer Array de Precios
-    const pricesRaw = form.get("prices") as string;
-    let prices: number[] = existing.prices;
-    if (pricesRaw) {
-      try {
-        prices = JSON.parse(pricesRaw);
-        
-      } catch {
-        prices = form.getAll("prices").map(p => parseFloat(p as string));
-      }
-    }
-
-    const servicesRaw = form.get("services") as string;
-    const serviceIds: number[] = servicesRaw ? JSON.parse(servicesRaw) : [];
-
-    // 3. Manejo de Imágenes (toKeep son las URLs que el usuario NO borró)
-    const toKeepRaw = form.get("toKeep") as string;
-    const toKeep: string[] = toKeepRaw ? JSON.parse(toKeepRaw) : existing.images;
-    
-    const newFiles = form.getAll("images") as File[];
-
-    // Identificar y borrar de Cloudinary las imágenes eliminadas
-    const imagesToRemove = existing.images.filter(imgUrl => !toKeep.includes(imgUrl));
-    
-    for (const url of imagesToRemove) {
-      const parts = url.split("/");
-      const publicId = parts[parts.length - 1].split(".")[0];
-      // Importante: Carpeta 'iku/rooms'
-      await deleteImage(`iku/rooms/${publicId}`);
-    }
-
-    // Subir las nuevas imágenes
-    const uploadPromises = newFiles.map(file => uploadIfFile(file, "iku/rooms"));
-    const uploadedResults = await Promise.all(uploadPromises);
-    const newUrls = uploadedResults.filter(r => r !== null).map(r => r!.url);
-
-    // 4. Actualizar DB
     const updated = await prisma.room.update({
       where: { id },
-      data: {
-        name,
-        description,
-        capacity,
-        prices, // Nuevo array de precios
-        active,
-        images: [...toKeep, ...newUrls],
-    services: {
-          // SET reemplaza todas las relaciones anteriores por estas nuevas
-          set: serviceIds.map(id => ({ id }))
-        }
-      },
-      include: { services: true }
+      data: { ...parsed.data, services: { set: parsed.serviceIds.map((sid) => ({ id: sid })) } },
+      include: { services: true },
     });
-    
+    // Limpia de Cloudinary las fotos que el admin quitó.
+    const removed = existing.images.filter((url) => !parsed.data.images.includes(url));
+    if (removed.length) await deleteManyByUrl(removed);
+    revalidateSite();
     return NextResponse.json(updated);
   } catch (error) {
-    console.error("🔥 Error PUT /api/rooms/[id]:", error);
-    return NextResponse.json({ error: "Error updating room" }, { status: 500 });
+    console.error("PUT /api/rooms/[id]", error);
+    return NextResponse.json({ error: "No se pudo actualizar la habitación" }, { status: 500 });
   }
 }
 
-// PATCH - Cambiar solo el estado de disponibilidad
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+// PATCH: solo visibilidad.
+export async function PATCH(req: NextRequest, ctx: Ctx) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
+  const id = await parseId(ctx);
+  const { active } = (await req.json().catch(() => ({}))) as { active?: unknown };
+  if (typeof active !== "boolean") return NextResponse.json({ error: "«active» debe ser booleano" }, { status: 400 });
+
   try {
-    const { id } = await params;
-    const { active } = await req.json();
-
-    const updated = await prisma.room.update({
-      where: { id: parseInt(id) },
-      data: { active },
-    });
-
+    const updated = await prisma.room.update({ where: { id }, data: { active } });
+    revalidateSite();
     return NextResponse.json(updated);
-  } catch (error) {
-    return NextResponse.json({ error: "Error patching room" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Habitación no encontrada" }, { status: 404 });
   }
 }
 
-// DELETE - Borrar habitación y limpiar Cloudinary
-export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(_: NextRequest, ctx: Ctx) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
+  const id = await parseId(ctx);
+  const room = await prisma.room.findUnique({ where: { id } });
+  if (!room) return NextResponse.json({ error: "Habitación no encontrada" }, { status: 404 });
+
   try {
-    const { id: idString } = await params;
-    const id = parseInt(idString);
-
-    const room = await prisma.room.findUnique({ where: { id } });
-    if (!room) return NextResponse.json({ error: "Habitación no encontrada" }, { status: 404 });
-
-    // Borrar TODAS las fotos asociadas de Cloudinary
-    for (const url of room.images) {
-      const parts = url.split("/");
-      const publicId = parts[parts.length - 1].split(".")[0];
-      await deleteImage(`iku/rooms/${publicId}`);
-    }
-
     await prisma.room.delete({ where: { id } });
+    await deleteManyByUrl(room.images);
+    revalidateSite();
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("🔥 Error DELETE /api/rooms/[id]:", error);
-    return NextResponse.json({ error: "Error deleting room" }, { status: 500 });
+    console.error("DELETE /api/rooms/[id]", error);
+    return NextResponse.json({ error: "No se pudo eliminar la habitación" }, { status: 500 });
   }
 }

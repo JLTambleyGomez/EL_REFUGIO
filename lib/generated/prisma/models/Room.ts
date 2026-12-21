@@ -44,6 +44,7 @@ export type RoomMinAggregateOutputType = {
   description: string | null
   capacity: number | null
   active: boolean | null
+  icalToken: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +55,7 @@ export type RoomMaxAggregateOutputType = {
   description: string | null
   capacity: number | null
   active: boolean | null
+  icalToken: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +68,8 @@ export type RoomCountAggregateOutputType = {
   prices: number
   images: number
   active: number
+  translations: number
+  icalToken: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -90,6 +94,7 @@ export type RoomMinAggregateInputType = {
   description?: true
   capacity?: true
   active?: true
+  icalToken?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +105,7 @@ export type RoomMaxAggregateInputType = {
   description?: true
   capacity?: true
   active?: true
+  icalToken?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +118,8 @@ export type RoomCountAggregateInputType = {
   prices?: true
   images?: true
   active?: true
+  translations?: true
+  icalToken?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -211,6 +219,8 @@ export type RoomGroupByOutputType = {
   prices: number[]
   images: string[]
   active: boolean
+  translations: runtime.JsonValue | null
+  icalToken: string | null
   createdAt: Date
   updatedAt: Date
   _count: RoomCountAggregateOutputType | null
@@ -246,9 +256,13 @@ export type RoomWhereInput = {
   prices?: Prisma.FloatNullableListFilter<"Room">
   images?: Prisma.StringNullableListFilter<"Room">
   active?: Prisma.BoolFilter<"Room"> | boolean
+  translations?: Prisma.JsonNullableFilter<"Room">
+  icalToken?: Prisma.StringNullableFilter<"Room"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   services?: Prisma.ServiceListRelationFilter
+  feeds?: Prisma.CalendarFeedListRelationFilter
+  blocks?: Prisma.CalendarBlockListRelationFilter
 }
 
 export type RoomOrderByWithRelationInput = {
@@ -259,13 +273,18 @@ export type RoomOrderByWithRelationInput = {
   prices?: Prisma.SortOrder
   images?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  translations?: Prisma.SortOrderInput | Prisma.SortOrder
+  icalToken?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   services?: Prisma.ServiceOrderByRelationAggregateInput
+  feeds?: Prisma.CalendarFeedOrderByRelationAggregateInput
+  blocks?: Prisma.CalendarBlockOrderByRelationAggregateInput
 }
 
 export type RoomWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  icalToken?: string
   AND?: Prisma.RoomWhereInput | Prisma.RoomWhereInput[]
   OR?: Prisma.RoomWhereInput[]
   NOT?: Prisma.RoomWhereInput | Prisma.RoomWhereInput[]
@@ -275,10 +294,13 @@ export type RoomWhereUniqueInput = Prisma.AtLeast<{
   prices?: Prisma.FloatNullableListFilter<"Room">
   images?: Prisma.StringNullableListFilter<"Room">
   active?: Prisma.BoolFilter<"Room"> | boolean
+  translations?: Prisma.JsonNullableFilter<"Room">
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   services?: Prisma.ServiceListRelationFilter
-}, "id">
+  feeds?: Prisma.CalendarFeedListRelationFilter
+  blocks?: Prisma.CalendarBlockListRelationFilter
+}, "id" | "icalToken">
 
 export type RoomOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -288,6 +310,8 @@ export type RoomOrderByWithAggregationInput = {
   prices?: Prisma.SortOrder
   images?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  translations?: Prisma.SortOrderInput | Prisma.SortOrder
+  icalToken?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.RoomCountOrderByAggregateInput
@@ -308,6 +332,8 @@ export type RoomScalarWhereWithAggregatesInput = {
   prices?: Prisma.FloatNullableListFilter<"Room">
   images?: Prisma.StringNullableListFilter<"Room">
   active?: Prisma.BoolWithAggregatesFilter<"Room"> | boolean
+  translations?: Prisma.JsonNullableWithAggregatesFilter<"Room">
+  icalToken?: Prisma.StringNullableWithAggregatesFilter<"Room"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Room"> | Date | string
 }
@@ -319,9 +345,13 @@ export type RoomCreateInput = {
   prices?: Prisma.RoomCreatepricesInput | number[]
   images?: Prisma.RoomCreateimagesInput | string[]
   active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceCreateNestedManyWithoutCabanasInput
+  feeds?: Prisma.CalendarFeedCreateNestedManyWithoutRoomInput
+  blocks?: Prisma.CalendarBlockCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateInput = {
@@ -332,9 +362,13 @@ export type RoomUncheckedCreateInput = {
   prices?: Prisma.RoomCreatepricesInput | number[]
   images?: Prisma.RoomCreateimagesInput | string[]
   active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutCabanasInput
+  feeds?: Prisma.CalendarFeedUncheckedCreateNestedManyWithoutRoomInput
+  blocks?: Prisma.CalendarBlockUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUpdateInput = {
@@ -344,9 +378,13 @@ export type RoomUpdateInput = {
   prices?: Prisma.RoomUpdatepricesInput | number[]
   images?: Prisma.RoomUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUpdateManyWithoutCabanasNestedInput
+  feeds?: Prisma.CalendarFeedUpdateManyWithoutRoomNestedInput
+  blocks?: Prisma.CalendarBlockUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateInput = {
@@ -357,9 +395,13 @@ export type RoomUncheckedUpdateInput = {
   prices?: Prisma.RoomUpdatepricesInput | number[]
   images?: Prisma.RoomUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutCabanasNestedInput
+  feeds?: Prisma.CalendarFeedUncheckedUpdateManyWithoutRoomNestedInput
+  blocks?: Prisma.CalendarBlockUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateManyInput = {
@@ -370,6 +412,8 @@ export type RoomCreateManyInput = {
   prices?: Prisma.RoomCreatepricesInput | number[]
   images?: Prisma.RoomCreateimagesInput | string[]
   active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -381,6 +425,8 @@ export type RoomUpdateManyMutationInput = {
   prices?: Prisma.RoomUpdatepricesInput | number[]
   images?: Prisma.RoomUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -393,8 +439,15 @@ export type RoomUncheckedUpdateManyInput = {
   prices?: Prisma.RoomUpdatepricesInput | number[]
   images?: Prisma.RoomUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RoomScalarRelationFilter = {
+  is?: Prisma.RoomWhereInput
+  isNot?: Prisma.RoomWhereInput
 }
 
 export type FloatNullableListFilter<$PrismaModel = never> = {
@@ -421,6 +474,8 @@ export type RoomCountOrderByAggregateInput = {
   prices?: Prisma.SortOrder
   images?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  translations?: Prisma.SortOrder
+  icalToken?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -437,6 +492,7 @@ export type RoomMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  icalToken?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -447,6 +503,7 @@ export type RoomMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  icalToken?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -465,6 +522,34 @@ export type RoomListRelationFilter = {
 
 export type RoomOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type RoomCreateNestedOneWithoutFeedsInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutFeedsInput, Prisma.RoomUncheckedCreateWithoutFeedsInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutFeedsInput
+  connect?: Prisma.RoomWhereUniqueInput
+}
+
+export type RoomUpdateOneRequiredWithoutFeedsNestedInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutFeedsInput, Prisma.RoomUncheckedCreateWithoutFeedsInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutFeedsInput
+  upsert?: Prisma.RoomUpsertWithoutFeedsInput
+  connect?: Prisma.RoomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutFeedsInput, Prisma.RoomUpdateWithoutFeedsInput>, Prisma.RoomUncheckedUpdateWithoutFeedsInput>
+}
+
+export type RoomCreateNestedOneWithoutBlocksInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutBlocksInput, Prisma.RoomUncheckedCreateWithoutBlocksInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutBlocksInput
+  connect?: Prisma.RoomWhereUniqueInput
+}
+
+export type RoomUpdateOneRequiredWithoutBlocksNestedInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutBlocksInput, Prisma.RoomUncheckedCreateWithoutBlocksInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutBlocksInput
+  upsert?: Prisma.RoomUpsertWithoutBlocksInput
+  connect?: Prisma.RoomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutBlocksInput, Prisma.RoomUpdateWithoutBlocksInput>, Prisma.RoomUncheckedUpdateWithoutBlocksInput>
 }
 
 export type RoomCreatepricesInput = {
@@ -523,6 +608,162 @@ export type RoomUncheckedUpdateManyWithoutServicesNestedInput = {
   deleteMany?: Prisma.RoomScalarWhereInput | Prisma.RoomScalarWhereInput[]
 }
 
+export type RoomCreateWithoutFeedsInput = {
+  name: string
+  description: string
+  capacity: number
+  prices?: Prisma.RoomCreatepricesInput | number[]
+  images?: Prisma.RoomCreateimagesInput | string[]
+  active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  services?: Prisma.ServiceCreateNestedManyWithoutCabanasInput
+  blocks?: Prisma.CalendarBlockCreateNestedManyWithoutRoomInput
+}
+
+export type RoomUncheckedCreateWithoutFeedsInput = {
+  id?: number
+  name: string
+  description: string
+  capacity: number
+  prices?: Prisma.RoomCreatepricesInput | number[]
+  images?: Prisma.RoomCreateimagesInput | string[]
+  active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutCabanasInput
+  blocks?: Prisma.CalendarBlockUncheckedCreateNestedManyWithoutRoomInput
+}
+
+export type RoomCreateOrConnectWithoutFeedsInput = {
+  where: Prisma.RoomWhereUniqueInput
+  create: Prisma.XOR<Prisma.RoomCreateWithoutFeedsInput, Prisma.RoomUncheckedCreateWithoutFeedsInput>
+}
+
+export type RoomUpsertWithoutFeedsInput = {
+  update: Prisma.XOR<Prisma.RoomUpdateWithoutFeedsInput, Prisma.RoomUncheckedUpdateWithoutFeedsInput>
+  create: Prisma.XOR<Prisma.RoomCreateWithoutFeedsInput, Prisma.RoomUncheckedCreateWithoutFeedsInput>
+  where?: Prisma.RoomWhereInput
+}
+
+export type RoomUpdateToOneWithWhereWithoutFeedsInput = {
+  where?: Prisma.RoomWhereInput
+  data: Prisma.XOR<Prisma.RoomUpdateWithoutFeedsInput, Prisma.RoomUncheckedUpdateWithoutFeedsInput>
+}
+
+export type RoomUpdateWithoutFeedsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  prices?: Prisma.RoomUpdatepricesInput | number[]
+  images?: Prisma.RoomUpdateimagesInput | string[]
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  services?: Prisma.ServiceUpdateManyWithoutCabanasNestedInput
+  blocks?: Prisma.CalendarBlockUpdateManyWithoutRoomNestedInput
+}
+
+export type RoomUncheckedUpdateWithoutFeedsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  prices?: Prisma.RoomUpdatepricesInput | number[]
+  images?: Prisma.RoomUpdateimagesInput | string[]
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutCabanasNestedInput
+  blocks?: Prisma.CalendarBlockUncheckedUpdateManyWithoutRoomNestedInput
+}
+
+export type RoomCreateWithoutBlocksInput = {
+  name: string
+  description: string
+  capacity: number
+  prices?: Prisma.RoomCreatepricesInput | number[]
+  images?: Prisma.RoomCreateimagesInput | string[]
+  active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  services?: Prisma.ServiceCreateNestedManyWithoutCabanasInput
+  feeds?: Prisma.CalendarFeedCreateNestedManyWithoutRoomInput
+}
+
+export type RoomUncheckedCreateWithoutBlocksInput = {
+  id?: number
+  name: string
+  description: string
+  capacity: number
+  prices?: Prisma.RoomCreatepricesInput | number[]
+  images?: Prisma.RoomCreateimagesInput | string[]
+  active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutCabanasInput
+  feeds?: Prisma.CalendarFeedUncheckedCreateNestedManyWithoutRoomInput
+}
+
+export type RoomCreateOrConnectWithoutBlocksInput = {
+  where: Prisma.RoomWhereUniqueInput
+  create: Prisma.XOR<Prisma.RoomCreateWithoutBlocksInput, Prisma.RoomUncheckedCreateWithoutBlocksInput>
+}
+
+export type RoomUpsertWithoutBlocksInput = {
+  update: Prisma.XOR<Prisma.RoomUpdateWithoutBlocksInput, Prisma.RoomUncheckedUpdateWithoutBlocksInput>
+  create: Prisma.XOR<Prisma.RoomCreateWithoutBlocksInput, Prisma.RoomUncheckedCreateWithoutBlocksInput>
+  where?: Prisma.RoomWhereInput
+}
+
+export type RoomUpdateToOneWithWhereWithoutBlocksInput = {
+  where?: Prisma.RoomWhereInput
+  data: Prisma.XOR<Prisma.RoomUpdateWithoutBlocksInput, Prisma.RoomUncheckedUpdateWithoutBlocksInput>
+}
+
+export type RoomUpdateWithoutBlocksInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  prices?: Prisma.RoomUpdatepricesInput | number[]
+  images?: Prisma.RoomUpdateimagesInput | string[]
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  services?: Prisma.ServiceUpdateManyWithoutCabanasNestedInput
+  feeds?: Prisma.CalendarFeedUpdateManyWithoutRoomNestedInput
+}
+
+export type RoomUncheckedUpdateWithoutBlocksInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  prices?: Prisma.RoomUpdatepricesInput | number[]
+  images?: Prisma.RoomUpdateimagesInput | string[]
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutCabanasNestedInput
+  feeds?: Prisma.CalendarFeedUncheckedUpdateManyWithoutRoomNestedInput
+}
+
 export type RoomCreateWithoutServicesInput = {
   name: string
   description: string
@@ -530,8 +771,12 @@ export type RoomCreateWithoutServicesInput = {
   prices?: Prisma.RoomCreatepricesInput | number[]
   images?: Prisma.RoomCreateimagesInput | string[]
   active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  feeds?: Prisma.CalendarFeedCreateNestedManyWithoutRoomInput
+  blocks?: Prisma.CalendarBlockCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutServicesInput = {
@@ -542,8 +787,12 @@ export type RoomUncheckedCreateWithoutServicesInput = {
   prices?: Prisma.RoomCreatepricesInput | number[]
   images?: Prisma.RoomCreateimagesInput | string[]
   active?: boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  feeds?: Prisma.CalendarFeedUncheckedCreateNestedManyWithoutRoomInput
+  blocks?: Prisma.CalendarBlockUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutServicesInput = {
@@ -578,6 +827,8 @@ export type RoomScalarWhereInput = {
   prices?: Prisma.FloatNullableListFilter<"Room">
   images?: Prisma.StringNullableListFilter<"Room">
   active?: Prisma.BoolFilter<"Room"> | boolean
+  translations?: Prisma.JsonNullableFilter<"Room">
+  icalToken?: Prisma.StringNullableFilter<"Room"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
 }
@@ -589,8 +840,12 @@ export type RoomUpdateWithoutServicesInput = {
   prices?: Prisma.RoomUpdatepricesInput | number[]
   images?: Prisma.RoomUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  feeds?: Prisma.CalendarFeedUpdateManyWithoutRoomNestedInput
+  blocks?: Prisma.CalendarBlockUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutServicesInput = {
@@ -601,8 +856,12 @@ export type RoomUncheckedUpdateWithoutServicesInput = {
   prices?: Prisma.RoomUpdatepricesInput | number[]
   images?: Prisma.RoomUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  feeds?: Prisma.CalendarFeedUncheckedUpdateManyWithoutRoomNestedInput
+  blocks?: Prisma.CalendarBlockUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateManyWithoutServicesInput = {
@@ -613,6 +872,8 @@ export type RoomUncheckedUpdateManyWithoutServicesInput = {
   prices?: Prisma.RoomUpdatepricesInput | number[]
   images?: Prisma.RoomUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  translations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  icalToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -624,10 +885,14 @@ export type RoomUncheckedUpdateManyWithoutServicesInput = {
 
 export type RoomCountOutputType = {
   services: number
+  feeds: number
+  blocks: number
 }
 
 export type RoomCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   services?: boolean | RoomCountOutputTypeCountServicesArgs
+  feeds?: boolean | RoomCountOutputTypeCountFeedsArgs
+  blocks?: boolean | RoomCountOutputTypeCountBlocksArgs
 }
 
 /**
@@ -647,6 +912,20 @@ export type RoomCountOutputTypeCountServicesArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.ServiceWhereInput
 }
 
+/**
+ * RoomCountOutputType without action
+ */
+export type RoomCountOutputTypeCountFeedsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalendarFeedWhereInput
+}
+
+/**
+ * RoomCountOutputType without action
+ */
+export type RoomCountOutputTypeCountBlocksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalendarBlockWhereInput
+}
+
 
 export type RoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -656,9 +935,13 @@ export type RoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   prices?: boolean
   images?: boolean
   active?: boolean
+  translations?: boolean
+  icalToken?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   services?: boolean | Prisma.Room$servicesArgs<ExtArgs>
+  feeds?: boolean | Prisma.Room$feedsArgs<ExtArgs>
+  blocks?: boolean | Prisma.Room$blocksArgs<ExtArgs>
   _count?: boolean | Prisma.RoomCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["room"]>
 
@@ -670,6 +953,8 @@ export type RoomSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   prices?: boolean
   images?: boolean
   active?: boolean
+  translations?: boolean
+  icalToken?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["room"]>
@@ -682,6 +967,8 @@ export type RoomSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   prices?: boolean
   images?: boolean
   active?: boolean
+  translations?: boolean
+  icalToken?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["room"]>
@@ -694,13 +981,17 @@ export type RoomSelectScalar = {
   prices?: boolean
   images?: boolean
   active?: boolean
+  translations?: boolean
+  icalToken?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "capacity" | "prices" | "images" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
+export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "capacity" | "prices" | "images" | "active" | "translations" | "icalToken" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
 export type RoomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   services?: boolean | Prisma.Room$servicesArgs<ExtArgs>
+  feeds?: boolean | Prisma.Room$feedsArgs<ExtArgs>
+  blocks?: boolean | Prisma.Room$blocksArgs<ExtArgs>
   _count?: boolean | Prisma.RoomCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RoomIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -710,6 +1001,8 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Room"
   objects: {
     services: Prisma.$ServicePayload<ExtArgs>[]
+    feeds: Prisma.$CalendarFeedPayload<ExtArgs>[]
+    blocks: Prisma.$CalendarBlockPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -719,6 +1012,8 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     prices: number[]
     images: string[]
     active: boolean
+    translations: runtime.JsonValue | null
+    icalToken: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["room"]>
@@ -1116,6 +1411,8 @@ readonly fields: RoomFieldRefs;
 export interface Prisma__RoomClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   services<T extends Prisma.Room$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  feeds<T extends Prisma.Room$feedsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$feedsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarFeedPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  blocks<T extends Prisma.Room$blocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$blocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1152,6 +1449,8 @@ export interface RoomFieldRefs {
   readonly prices: Prisma.FieldRef<"Room", 'Float[]'>
   readonly images: Prisma.FieldRef<"Room", 'String[]'>
   readonly active: Prisma.FieldRef<"Room", 'Boolean'>
+  readonly translations: Prisma.FieldRef<"Room", 'Json'>
+  readonly icalToken: Prisma.FieldRef<"Room", 'String'>
   readonly createdAt: Prisma.FieldRef<"Room", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Room", 'DateTime'>
 }
@@ -1563,6 +1862,54 @@ export type Room$servicesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.ServiceScalarFieldEnum | Prisma.ServiceScalarFieldEnum[]
+}
+
+/**
+ * Room.feeds
+ */
+export type Room$feedsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalendarFeed
+   */
+  select?: Prisma.CalendarFeedSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalendarFeed
+   */
+  omit?: Prisma.CalendarFeedOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalendarFeedInclude<ExtArgs> | null
+  where?: Prisma.CalendarFeedWhereInput
+  orderBy?: Prisma.CalendarFeedOrderByWithRelationInput | Prisma.CalendarFeedOrderByWithRelationInput[]
+  cursor?: Prisma.CalendarFeedWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalendarFeedScalarFieldEnum | Prisma.CalendarFeedScalarFieldEnum[]
+}
+
+/**
+ * Room.blocks
+ */
+export type Room$blocksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalendarBlock
+   */
+  select?: Prisma.CalendarBlockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalendarBlock
+   */
+  omit?: Prisma.CalendarBlockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalendarBlockInclude<ExtArgs> | null
+  where?: Prisma.CalendarBlockWhereInput
+  orderBy?: Prisma.CalendarBlockOrderByWithRelationInput | Prisma.CalendarBlockOrderByWithRelationInput[]
+  cursor?: Prisma.CalendarBlockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalendarBlockScalarFieldEnum | Prisma.CalendarBlockScalarFieldEnum[]
 }
 
 /**

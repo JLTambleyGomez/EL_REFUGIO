@@ -28,11 +28,13 @@ export type AggregateBooking = {
 
 export type BookingAvgAggregateOutputType = {
   cabanaId: number | null
+  guests: number | null
   totalAmount: number | null
 }
 
 export type BookingSumAggregateOutputType = {
   cabanaId: number | null
+  guests: number | null
   totalAmount: number | null
 }
 
@@ -42,6 +44,8 @@ export type BookingMinAggregateOutputType = {
   cabanaId: number | null
   userEmail: string | null
   userName: string | null
+  phone: string | null
+  guests: number | null
   startDate: Date | null
   endDate: Date | null
   totalAmount: number | null
@@ -55,6 +59,8 @@ export type BookingMaxAggregateOutputType = {
   cabanaId: number | null
   userEmail: string | null
   userName: string | null
+  phone: string | null
+  guests: number | null
   startDate: Date | null
   endDate: Date | null
   totalAmount: number | null
@@ -68,6 +74,8 @@ export type BookingCountAggregateOutputType = {
   cabanaId: number
   userEmail: number
   userName: number
+  phone: number
+  guests: number
   startDate: number
   endDate: number
   totalAmount: number
@@ -79,11 +87,13 @@ export type BookingCountAggregateOutputType = {
 
 export type BookingAvgAggregateInputType = {
   cabanaId?: true
+  guests?: true
   totalAmount?: true
 }
 
 export type BookingSumAggregateInputType = {
   cabanaId?: true
+  guests?: true
   totalAmount?: true
 }
 
@@ -93,6 +103,8 @@ export type BookingMinAggregateInputType = {
   cabanaId?: true
   userEmail?: true
   userName?: true
+  phone?: true
+  guests?: true
   startDate?: true
   endDate?: true
   totalAmount?: true
@@ -106,6 +118,8 @@ export type BookingMaxAggregateInputType = {
   cabanaId?: true
   userEmail?: true
   userName?: true
+  phone?: true
+  guests?: true
   startDate?: true
   endDate?: true
   totalAmount?: true
@@ -119,6 +133,8 @@ export type BookingCountAggregateInputType = {
   cabanaId?: true
   userEmail?: true
   userName?: true
+  phone?: true
+  guests?: true
   startDate?: true
   endDate?: true
   totalAmount?: true
@@ -219,6 +235,8 @@ export type BookingGroupByOutputType = {
   cabanaId: number
   userEmail: string
   userName: string
+  phone: string | null
+  guests: number
   startDate: Date
   endDate: Date
   totalAmount: number
@@ -255,6 +273,8 @@ export type BookingWhereInput = {
   cabanaId?: Prisma.IntFilter<"Booking"> | number
   userEmail?: Prisma.StringFilter<"Booking"> | string
   userName?: Prisma.StringFilter<"Booking"> | string
+  phone?: Prisma.StringNullableFilter<"Booking"> | string | null
+  guests?: Prisma.IntFilter<"Booking"> | number
   startDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
   totalAmount?: Prisma.FloatFilter<"Booking"> | number
@@ -268,6 +288,8 @@ export type BookingOrderByWithRelationInput = {
   cabanaId?: Prisma.SortOrder
   userEmail?: Prisma.SortOrder
   userName?: Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  guests?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -284,6 +306,8 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   cabanaId?: Prisma.IntFilter<"Booking"> | number
   userEmail?: Prisma.StringFilter<"Booking"> | string
   userName?: Prisma.StringFilter<"Booking"> | string
+  phone?: Prisma.StringNullableFilter<"Booking"> | string | null
+  guests?: Prisma.IntFilter<"Booking"> | number
   startDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
   totalAmount?: Prisma.FloatFilter<"Booking"> | number
@@ -297,6 +321,8 @@ export type BookingOrderByWithAggregationInput = {
   cabanaId?: Prisma.SortOrder
   userEmail?: Prisma.SortOrder
   userName?: Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  guests?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -318,6 +344,8 @@ export type BookingScalarWhereWithAggregatesInput = {
   cabanaId?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   userEmail?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   userName?: Prisma.StringWithAggregatesFilter<"Booking"> | string
+  phone?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  guests?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   startDate?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   endDate?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   totalAmount?: Prisma.FloatWithAggregatesFilter<"Booking"> | number
@@ -331,6 +359,8 @@ export type BookingCreateInput = {
   cabanaId: number
   userEmail: string
   userName: string
+  phone?: string | null
+  guests?: number
   startDate: Date | string
   endDate: Date | string
   totalAmount: number
@@ -344,6 +374,8 @@ export type BookingUncheckedCreateInput = {
   cabanaId: number
   userEmail: string
   userName: string
+  phone?: string | null
+  guests?: number
   startDate: Date | string
   endDate: Date | string
   totalAmount: number
@@ -357,6 +389,8 @@ export type BookingUpdateInput = {
   cabanaId?: Prisma.IntFieldUpdateOperationsInput | number
   userEmail?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guests?: Prisma.IntFieldUpdateOperationsInput | number
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -370,6 +404,8 @@ export type BookingUncheckedUpdateInput = {
   cabanaId?: Prisma.IntFieldUpdateOperationsInput | number
   userEmail?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guests?: Prisma.IntFieldUpdateOperationsInput | number
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -383,6 +419,8 @@ export type BookingCreateManyInput = {
   cabanaId: number
   userEmail: string
   userName: string
+  phone?: string | null
+  guests?: number
   startDate: Date | string
   endDate: Date | string
   totalAmount: number
@@ -396,6 +434,8 @@ export type BookingUpdateManyMutationInput = {
   cabanaId?: Prisma.IntFieldUpdateOperationsInput | number
   userEmail?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guests?: Prisma.IntFieldUpdateOperationsInput | number
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -409,6 +449,8 @@ export type BookingUncheckedUpdateManyInput = {
   cabanaId?: Prisma.IntFieldUpdateOperationsInput | number
   userEmail?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guests?: Prisma.IntFieldUpdateOperationsInput | number
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -422,6 +464,8 @@ export type BookingCountOrderByAggregateInput = {
   cabanaId?: Prisma.SortOrder
   userEmail?: Prisma.SortOrder
   userName?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  guests?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -431,6 +475,7 @@ export type BookingCountOrderByAggregateInput = {
 
 export type BookingAvgOrderByAggregateInput = {
   cabanaId?: Prisma.SortOrder
+  guests?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
 }
 
@@ -440,6 +485,8 @@ export type BookingMaxOrderByAggregateInput = {
   cabanaId?: Prisma.SortOrder
   userEmail?: Prisma.SortOrder
   userName?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  guests?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -453,6 +500,8 @@ export type BookingMinOrderByAggregateInput = {
   cabanaId?: Prisma.SortOrder
   userEmail?: Prisma.SortOrder
   userName?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  guests?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -462,6 +511,7 @@ export type BookingMinOrderByAggregateInput = {
 
 export type BookingSumOrderByAggregateInput = {
   cabanaId?: Prisma.SortOrder
+  guests?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
 }
 
@@ -475,6 +525,10 @@ export type IntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -497,6 +551,8 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   cabanaId?: boolean
   userEmail?: boolean
   userName?: boolean
+  phone?: boolean
+  guests?: boolean
   startDate?: boolean
   endDate?: boolean
   totalAmount?: boolean
@@ -510,6 +566,8 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   cabanaId?: boolean
   userEmail?: boolean
   userName?: boolean
+  phone?: boolean
+  guests?: boolean
   startDate?: boolean
   endDate?: boolean
   totalAmount?: boolean
@@ -523,6 +581,8 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   cabanaId?: boolean
   userEmail?: boolean
   userName?: boolean
+  phone?: boolean
+  guests?: boolean
   startDate?: boolean
   endDate?: boolean
   totalAmount?: boolean
@@ -536,6 +596,8 @@ export type BookingSelectScalar = {
   cabanaId?: boolean
   userEmail?: boolean
   userName?: boolean
+  phone?: boolean
+  guests?: boolean
   startDate?: boolean
   endDate?: boolean
   totalAmount?: boolean
@@ -543,7 +605,7 @@ export type BookingSelectScalar = {
   createdAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "cabanaId" | "userEmail" | "userName" | "startDate" | "endDate" | "totalAmount" | "status" | "createdAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "cabanaId" | "userEmail" | "userName" | "phone" | "guests" | "startDate" | "endDate" | "totalAmount" | "status" | "createdAt", ExtArgs["result"]["booking"]>
 
 export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Booking"
@@ -554,6 +616,8 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     cabanaId: number
     userEmail: string
     userName: string
+    phone: string | null
+    guests: number
     startDate: Date
     endDate: Date
     totalAmount: number
@@ -987,6 +1051,8 @@ export interface BookingFieldRefs {
   readonly cabanaId: Prisma.FieldRef<"Booking", 'Int'>
   readonly userEmail: Prisma.FieldRef<"Booking", 'String'>
   readonly userName: Prisma.FieldRef<"Booking", 'String'>
+  readonly phone: Prisma.FieldRef<"Booking", 'String'>
+  readonly guests: Prisma.FieldRef<"Booking", 'Int'>
   readonly startDate: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly totalAmount: Prisma.FieldRef<"Booking", 'Float'>

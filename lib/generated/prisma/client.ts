@@ -45,6 +45,16 @@ export { Prisma }
  */
 export type Booking = Prisma.BookingModel
 /**
+ * Model CalendarFeed
+ * 
+ */
+export type CalendarFeed = Prisma.CalendarFeedModel
+/**
+ * Model CalendarBlock
+ * 
+ */
+export type CalendarBlock = Prisma.CalendarBlockModel
+/**
  * Model User
  * 
  */
@@ -59,3 +69,13 @@ export type Room = Prisma.RoomModel
  * 
  */
 export type Service = Prisma.ServiceModel
+/**
+ * Model ContentEntry
+ * 
+ */
+export type ContentEntry = Prisma.ContentEntryModel
+/**
+ * Model Inquiry
+ * 
+ */
+export type Inquiry = Prisma.InquiryModel

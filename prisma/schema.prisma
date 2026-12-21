@@ -14,17 +14,51 @@ datasource db {
   provider = "postgresql"
 }
 
+// Reserva directa. Las fechas son días de calendario a medianoche UTC; endDate es el día de salida (no cuenta como noche).
+// status: PENDING (espera pago; retiene las fechas 30 min) | APPROVED (pagada) | CANCELLED
 model Booking {
   id            String   @id @default(cuid())
-  orderId       String   @unique 
-  cabanaId      Int
+  orderId       String   @unique
+  cabanaId      Int      // id de la habitación (Room)
   userEmail     String
   userName      String
+  phone         String?
+  guests        Int      @default(1)
   startDate     DateTime
   endDate       DateTime
   totalAmount   Float
-  status        String   @default("PENDING") 
+  status        String   @default("PENDING")
   createdAt     DateTime @default(now())
+
+  @@index([cabanaId, startDate, endDate])
+}
+
+// Calendario externo (Airbnb, Booking…) importado por iCal. Bloquea fechas de una habitación.
+model CalendarFeed {
+  id         Int             @id @default(autoincrement())
+  name       String
+  url        String
+  roomId     Int
+  room       Room            @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  lastSyncAt DateTime?
+  lastError  String?
+  blocks     CalendarBlock[]
+  createdAt  DateTime        @default(now())
+}
+
+// Fechas ocupadas de una habitación: importadas de un calendario externo (feedId) o bloqueos manuales (feedId nulo).
+model CalendarBlock {
+  id        Int           @id @default(autoincrement())
+  roomId    Int
+  room      Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  feedId    Int?
+  feed      CalendarFeed? @relation(fields: [feedId], references: [id], onDelete: Cascade)
+  uid       String?
+  startDate DateTime
+  endDate   DateTime
+  summary   String?
+
+  @@index([roomId, startDate, endDate])
 }
 
 
@@ -32,7 +66,7 @@ model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   name      String?
-  password  String   // 👈 Añadimos este campo
+  password  String
   admin     Boolean  @default(false)
   createdAt DateTime @default(now())
 }
@@ -47,8 +81,12 @@ model Room {
   images       String[]   
   active       Boolean    @default(false)
   services     Service[] @relation("RoomServices")  // <- relaciona con servicios
-  createdAt    DateTime   @default(now()) 
-  updatedAt    DateTime   @updatedAt 
+  translations Json?      // { en: { name, description }, fr: {...}, ... } — las columnas base son español
+  icalToken    String?    @unique // secreto de la URL pública .ics de esta habitación
+  feeds        CalendarFeed[]
+  blocks       CalendarBlock[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 }
 
 model Service {
@@ -60,7 +98,25 @@ model Service {
   images      String
   cabanas     Room[] @relation("RoomServices")    // <- relaciona con cabañas
   extra       Boolean?   @default(false)
+  translations Json?      // { en: { name, description }, fr: {...}, ... } — las columnas base son español
   createdAt   DateTime   @default(now()) 
   updatedAt   DateTime   @updatedAt 
 }
 
+// Contenido editable del sitio (textos, medios, estilos). La clave identifica el campo, ej. "home.hero.title".
+model ContentEntry {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// Mensajes enviados desde el formulario de contacto.
+model Inquiry {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String
+  locale    String   @default("es")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

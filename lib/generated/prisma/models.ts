@@ -9,7 +9,11 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Booking'
+export type * from './models/CalendarFeed'
+export type * from './models/CalendarBlock'
 export type * from './models/User'
 export type * from './models/Room'
 export type * from './models/Service'
+export type * from './models/ContentEntry'
+export type * from './models/Inquiry'
 export type * from './commonInputTypes'

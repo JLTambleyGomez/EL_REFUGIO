@@ -1,53 +1,46 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { detectLocale, isLocale } from "@/lib/i18n/config";
+
+// Rutas que no llevan prefijo de idioma.
+const NO_LOCALE = /^\/(api|admin|login|_next|favicon\.ico|robots\.txt|sitemap\.xml)(\/|$)/;
+
+const isWrite = (method: string) => ["POST", "PUT", "PATCH", "DELETE"].includes(method);
+
+// Escrituras públicas permitidas sin sesión de administrador.
+const PUBLIC_WRITES = [/^\/api\/auth(\/|$)/, /^\/api\/contact$/, /^\/api\/bookings$/, /^\/api\/bold\/webhook$/];
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
 
-const { searchParams, pathname } = request.nextUrl;
-
-if (pathname === "/") {
-    const boldStatus = searchParams.get("bold-tx-status");
-    const boldOrderId = searchParams.get("bold-order-id");
-
-    if (boldStatus && boldOrderId) {
-      // Clonamos la URL y cambiamos el destino a /reserva
-      const url = request.nextUrl.clone();
-if (boldOrderId.startsWith("DON-")) {
-      url.pathname = "/thank-you";
-    } else {
-      // Si es una reserva normal, va a /reserva
-      url.pathname = "/reserva";
-    }      
-      // Retornamos la redirección inmediata
-      return NextResponse.redirect(url);
+  // 1. API: las escrituras exigen un administrador (cada endpoint además lo verifica por su cuenta).
+  if (pathname.startsWith("/api/")) {
+    const needsAdmin =
+      pathname.startsWith("/api/admin") || (isWrite(request.method) && !PUBLIC_WRITES.some((re) => re.test(pathname)));
+    if (needsAdmin) {
+      const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+      if (token?.admin !== true) {
+        return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+      }
     }
-
-
+    return NextResponse.next();
   }
 
-  const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
-  const isAdmin = token?.admin === true;
+  // 2. Panel y login: sin idioma.
+  if (NO_LOCALE.test(pathname)) return NextResponse.next();
 
-if (pathname.startsWith("/api/users")) {
-    if (!isAdmin) {
-      return NextResponse.json({ message: "No autorizado" }, { status: 401 });
-    }
-  }
+  // 3. Páginas públicas: garantizar prefijo de idioma.
+  const first = pathname.split("/")[1];
+  if (isLocale(first)) return NextResponse.next();
 
-const isWriteMethod = ["POST", "PUT", "PATCH", "DELETE"].includes(request.method);
-  const isProtectedPath = pathname.startsWith("/api/services") || pathname.startsWith("/api/cabins");
-
-  if (isProtectedPath && isWriteMethod) {
-    if (!isAdmin) {
-      return NextResponse.json({ message: "No autorizado: Se requiere rol de Admin" }, { status: 401 });
-    }
-  }
-
-  return NextResponse.next();
+  const locale = detectLocale(request.headers.get("accept-language"));
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+  return NextResponse.redirect(url, 308);
 }
 
-
 export const config = {
-   matcher: ["/","/api/:path*"],
+  // Todo menos archivos estáticos (cualquier ruta con extensión) y _next.
+  matcher: ["/((?!_next/static|_next/image|.*\\..*).*)"],
 };
